@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang=en>
+<META charset=utf-8>
+<TITLE>Datetime Types in Javascript</TITLE>
+<style>
+    body {
+        font-family: sans-serif;
+    }
+</style>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<h1>The Table</h1>
+<table>
+    <thead>
+    <tr>
+        <th scope=col>Type
+        <th scope=col>Data
+    <tbody>
+    <TR>
+        <TD><code>Temporal.ZonedDateTime</code>
+        <TD><code>YMDHISNZ</code>
+    <TR>
+        <TD><code>Temporal.PlainDateTime</code>
+        <TD><code>YMDHISN-</code>
+    <TR>
+        <TD><code>Temporal.PlainDate</code>
+        <TD><code>YMD-----</code>
+    <TR>
+        <TD><code>Temporal.PlainTime</code>
+        <TD><code>---HISN-</code>
+    <TR>
+        <TD><code>Temporal.PlainMonthDay</code>
+        <TD><code>-MD-----</code>
+    <TR>
+        <TD><code>Temporal.PlainYearMonth</code>
+        <TD><code>YM------</code>
+    <TR>
+        <TD><code>Date</code>
+        <TD><code>YMDHIS-L</code>
+    <TR>
+        <TD><code>Temporal.Instant</code>
+        <TD><code>------N-</code>
+</TABLE>
+<H2>Meanings</h2>
+<dl>
+    <dt><dfn>Y</dfn>
+    <dd>The Thing contains a Year.
+    <dt><dfn>M</dfn>
+    <dd>The Thing contains a Month.
+    <dt><dfn>D</dfn>
+    <dd>The Thing contains a Day of the Month.
+    <dt><dfn>H</dfn>
+    <dd>The Thing contains Hours.
+    <dt><dfn>I</dfn>
+    <dd>The Thing contains Minutes.
+    <dt><dfn>S</dfn>
+    <dd>The Thing contains Seconds (and milliseconds).
+    <dt><dfn>N</dfn>
+    <dd>The Thing contains Nanoseconds and Microseconds.
+    <dt><dfn>Z</dfn>
+    <dd>The Thing contains a Timezone.
+    <dt><dfn>L</dfn>
+    <dd>The Thing contains a Timezone of the local timezone only.
+</dl>

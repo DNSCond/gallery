@@ -54,6 +54,11 @@ if (isset($GLOBALS['all'])) {
 <div class=divs>
     <h1><?= $title ?></h1>
     <script src=statics/index.js></script>
+    <!--<TIME DATETIME=11-18 is=locale-time>MD</TIME>,
+    <TIME DATETIME=2024-05 is=locale-time>YM</TIME>,
+    <TIME DATETIME=2025-06-07 is=locale-time>YMD</TIME>
+    <script type=module src=statics/module.js></script>-->
+    <!--script type=module src=statics/serviceWorkerRegistrator.js></script>-->
     <details class='border alt-uni'>
         <summary>Alternate Universes</summary>
         <div><?= "<h2 id=Other-Universes class='altUniStyle h2-border'>Other Universes</h2>\n";
@@ -95,18 +100,22 @@ if (isset($GLOBALS['all'])) {
             $current = $aiAlways ? "universe-ai/$uniSlugName/" : $disableAi ?></div>
         <HR>
         <div class=altUniStyle>
+            <h3>Ai Mode</h3>
             <a href="<?= "universe-ai/$uniSlugName/" ?>" is=button-hovera>Enable Ai Mode</a>,
-            <a href="<?= $disableAi ?>" is=button-hovera>Disable Ai Mode</a>,
-            <a href=ascii-table.php is=button-hovera>Ascii Table</a>,
-            <a href="<?= "other\x2f" ?>" is=button-hovera>See Miscellaneous Ai Images</a>,
+            <a href="<?= "$disableAi" ?>" is=button-hovera>Disable Ai Mode</a>,
+            <a href="<?= "other\x2f" ?>" is=button-hovera>See Miscellaneous Ai Images</a>
+            <h3>Ascii Table</h3>
+            <a href="<?= "ascii-table.php" ?>" is=button-hovera>Ascii Table</a>
+            <h3>Alternate Appearances</h3>
             <a href="<?= 'all.php' ?>" is=button-hovera>View all characters on one page</a>,
             <a href="<?= "$current?withalt=1" ?>" is=button-hovera>View alternate appearances</a>,
             <a href="<?= 'all.php?withalt=1' ?>" is=button-hovera>View all characters with
-                alternate appearances on one page</a>.
+                alternate appearances on one page</a>
         </div>
     </details>
     <div class='border comics-ad'><a href=comics>Check out my new comics</a></div>
     <nav class=border id=the-store><?= implode('', is_array($characters) ? $characters : array());
+        // implode('', array_slice(is_array($characters) ? $characters : array(), 0, 7));
         global $ai;
         $image = false;
         $classes = ['introImage', 'uni'];

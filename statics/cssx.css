@@ -112,30 +112,24 @@ details[open] > summary {
 
 body {
     /*default: 20rem;*/
-    --width: 10rem;
+    --width: 8rem;
 
     .store-div {
         margin: 0.5rem 0 0 0.5rem;
     }
 
-    &.smallest {
-        --width: 7rem;
-
-        img {
-            border: none;
-        }
+    &.toosmall {
+        --width: 4rem;
     }
 
-    &.toosmall {
+    &.smallest {
         --width: 5rem;
     }
 
-    .smaller {
-        --width: 10rem;
-    }
+    /*.smaller{--width:8rem;}*/
 
     &.larger {
-        --width: 20rem;
+        --width: 16rem;
     }
 
     .store-img {
