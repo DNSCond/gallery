@@ -1,6 +1,6 @@
 <?= '<!DOCTYPE html><HTML lang=en><META charset=UTF-8><LINK rel=alternate href=https://antrequest.nl/sitemap.xml>';
 echo '<STYLE>body{font-family:monospace,monospace}li{margin:0.5em}</STYLE><title>Sitemap.html</title>';
-echo '<LINK rel=canoncial href=https://antrequest.nl/sitemap.html><h1>Sitemap.html</h1><uL>';
+echo '<LINK rel=canonical href=https://antrequest.nl/sitemap.html><h1>Sitemap.html</h1><uL>';
 
 use function Helpers\Getters\readJSON;
 
