@@ -255,6 +255,8 @@ def sitemap(chardata, toondata):
                 ltime = int(ltime)
             else:
                 ltime = None
+            if cdat['main.json'].get('private'):
+                continue
             data.append({
                 'name': cdat['main.json']['name'],
                 'creationdtime-s': int(dtime),
@@ -268,6 +270,8 @@ def sitemap(chardata, toondata):
                 ctime = int(ctime)
             else:
                 ctime = None
+            if tdat.get('private'):
+                continue
             toons.append({
                 'name': tdat['name'],
                 'id': f'{toonid}/{tuid}',

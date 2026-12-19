@@ -113,7 +113,10 @@ if (isset($GLOBALS['all'])) {
                 alternate appearances on one page</a>
         </div>
     </details>
-    <div class='border comics-ad'><a href=comics>Check out my new comics</a></div>
+    <div class='border comics-ad'>
+        <a href=comics>Check out my new comics</a>
+        <a href=rss.php>RSS Feed</a>
+    </div>
     <nav class=border id=the-store><?= implode('', is_array($characters) ? $characters : array());
         // implode('', array_slice(is_array($characters) ? $characters : array(), 0, 7));
         global $ai;

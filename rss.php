@@ -3,7 +3,8 @@ use function Helpers\htmlspecialchars12;
 
 $host = 'https://antrequest.nl/';
 require_once "{$_SERVER['DOCUMENT_ROOT']}/require/helpers.php";
-header('content-type: text/xml');
+header('content-type: application/rss+xml');
+header('content-disposition: inline');
 echo '<?xml version="1.0" encoding="UTF-8"?>';
 echo '<rss version="2.0" xmlns:antboiy="https://antrequest.nl/gallery/"><channel>';
 echo "<title>Favicond's Character Gallery Change Feed</title><language>en-us</language>\n";
@@ -16,7 +17,7 @@ if ($json) {
         $name = htmlspecialchars12($item['name']);
         $gmdate = gmdate($dtformat, $item['creationdtime-s']);
         /** @noinspection HtmlExtraClosingTag */
-        echo "\n<item><title>&quot;$name&quot; New Character Released</title>";
+        echo "\n<item antboiy:type='gallery-char'><title>&quot;$name&quot; New Character Released</title>";
         echo "<link>{$host}gallery/universe/{$item['charurl']}</link>";
         echo ($item['creationdtime-s'] ? "<pubDate>$gmdate</pubDate>" : '') . "</item>";
     }
@@ -27,7 +28,7 @@ if ($json) {
             $gmdate = gmdate($dtformat, $item['ctime-s']);
         } else $gmdate = 'Error';
         /** @noinspection HtmlExtraClosingTag */
-        echo "\n<item><title>&quot;$name&quot; New Chapter Released</title>";
+        echo "\n<item antboiy:type='comics'><title>&quot;$name&quot; New Chapter Released</title>";
         echo "<link>{$host}gallery/comics/_{$item['id']}</link>";
         echo ($item['ctime-s'] ? "<pubDate>$gmdate</pubDate>" : '') . "</item>";
     }
