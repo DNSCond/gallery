@@ -151,4 +151,14 @@ export class ToLocaleTime extends HTMLTimeElement {
 
 customElements.define('locale-time', ToLocaleTime, {extends: 'time'});
 
-export class BinaryReader {#readableStream; constructor(readableStream) {this.readableStream = readableStream;}}
+// export class BinaryReader {#readableStream; constructor(readableStream) {this.readableStream = readableStream;}}
+// const datasourceTypesArray = ['json'], datasourceTypes = new Set();
+// export class JDB extends toStringTag('JDBQuery') { #dataSource; #dataSourceType; constructor(dataSource, dstype) {
+// super(); this.#dataSource = dataSource; if (datasourceTypes.has(dstype)) this.#dataSourceType = dstype;
+// else throw TypeError('only datasource Types ' + datasourceTypesArray.join(',\x20') + ' are supported'); }
+// get [Symbol.toStringTag]() { return "JDB"; } select(what, from) { } }
+// export class JDBQuery extends toStringTag('JDBQuery') { #jdb; #returnees; #queryCommands = Array(); constructor(jdb,
+// returnees) { super(); this.#jdb = jdb; this.#returnees = returnees; } where(func) { this.#queryCommands.push({type:
+// 'where', func}); } order(func) { this.#queryCommands.push({type: 'where', func}); } } export function toStringTag(stringtag) {
+// const funct = function () { }, value = `${stringtag}`; Object.defineProperty(funct.prototype, Symbol.toStringTag, {
+// configurable: true, value, }); return funct; }

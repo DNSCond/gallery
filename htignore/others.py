@@ -146,7 +146,7 @@ def comics(chardata, rev_map, sent_to_server):
                 series['eps'][str(i['value'])]['chdata']['next'] = i['next']
     with open('../imgdata/.comic-assets.json', 'wt', encoding='utf8') as file:
         file.write(json.dumps(dict(data=database), sort_keys=False))
-    return errored
+    return {'errored': errored, 'database': database}
 
 
 def transform_list(nums):

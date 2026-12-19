@@ -46,15 +46,15 @@ for step, file_name in enumerate(l - s, start=1):
 print('---')
 
 
-def overwrite(file_name):
-    sftp.put(f"../imgdata/{file_name}", f'/antrequest.nl/gallery/imgdata/{file_name}')
-    print(repr(file_name), 'overwritten')
+def overwrite(filename):
+    sftp.put(f"../imgdata/{filename}", f'/antrequest.nl/gallery/imgdata/{filename}')
+    print(repr(filename), 'overwritten')
 
 
 overwrite('.assets.json')
 overwrite('.htaccess')
-overwrite( '.misc-ai.json')
-overwrite( '.comic-assets.json')
+overwrite('.misc-ai.json')
+overwrite('.comic-assets.json')
 print('---')
 for step, file_name in enumerate(s - l, start=1):
     print(step, 'deleted. name =', file_name)
