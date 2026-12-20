@@ -55,6 +55,7 @@ overwrite('.assets.json')
 overwrite('.htaccess')
 overwrite('.misc-ai.json')
 overwrite('.comic-assets.json')
+overwrite('.sitemap.json')
 print('---')
 for step, file_name in enumerate(s - l, start=1):
     print(step, 'deleted. name =', file_name)

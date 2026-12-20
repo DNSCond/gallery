@@ -277,8 +277,9 @@ def sitemap(chardata, toondata):
                 'id': f'{toonid}/{tuid}',
                 'ctime-s': ctime,
             })
+    gentime = int(datetime.now(timezone.utc).timestamp())
     with open('../imgdata/.sitemap.json', 'wt', encoding='utf8') as file:
-        file.write(json.dumps(dict(chars=data, toons=toons)))
+        file.write(json.dumps(dict(chars=data, toons=toons, gentime=gentime)))
     return False
 
 
