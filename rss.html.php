@@ -29,7 +29,7 @@ if ($json) {
         echo '<TD>Comic';
     }
     /** @noinspection HtmlUnknownTarget */
-    echo "\n\n</table><SCRIPT src=/gallery/rtime.js></SCRIPT>";
+    echo "\n\n</table><SCRIPT src=/gallery/statics/rtime.js></SCRIPT>";
 }
 function mktimeTag(int $unixSeconds): string
 {
