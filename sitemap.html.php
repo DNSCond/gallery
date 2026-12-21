@@ -9,12 +9,12 @@ require_once "{$_SERVER['DOCUMENT_ROOT']}/require/helpers.php";
 $json = readJSON(__DIR__ . '/imgdata/.sitemap.json');
 echo "\n\n<Li><A href=$host>$host/</A><Li>" . mkLink("/dollmaker3/");
 if ($json) {
-    foreach ($json['chars'] as $item) {
-        echo "\n<Li>" . mkLink("/gallery/universe/{$item['charurl']}");
-    }
-    echo "\n";
-    foreach ($json['toons'] as $item) {
-        echo "\n<Li>" . mkLink("/gallery/comics/_{$item['id']}");
+    foreach ($json['data'] as $item) {
+        if (array_key_exists('charurl', $item)) {
+            echo "\n<Li>" . mkLink("/gallery/universe/{$item['charurl']}");
+        } elseif (array_key_exists('titleurl', $item)) {
+            echo "\n<Li>" . mkLink("/gallery/comics/_{$item['titleurl']}");
+        }
     }
 }
 echo "\n\n</uL>";

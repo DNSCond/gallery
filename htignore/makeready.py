@@ -246,7 +246,6 @@ def main(sent_to_server):
 
 def sitemap(chardata, toondata):
     data = list()
-    toons = list()
     for unin, unid in chardata.items():
         for cuid, cdat in unid.items():
             dtime = datetime.fromisoformat(cdat['main.json']['creationDate']).timestamp()
@@ -254,12 +253,12 @@ def sitemap(chardata, toondata):
                 ltime = datetime.fromisoformat(ltime).timestamp()
                 ltime = int(ltime)
             else:
-                ltime = None
+                ltime = 0
             if cdat['main.json'].get('private'):
                 continue
             data.append({
                 'name': cdat['main.json']['name'],
-                'creationdtime-s': int(dtime),
+                'ctime-s': int(dtime),
                 'charurl': f'{unin}/{cuid}',
                 'lastmod-s': ltime, })
     for toonid, toonobj in toondata.items():
@@ -269,17 +268,16 @@ def sitemap(chardata, toondata):
                 ctime = datetime.fromisoformat(ctime).timestamp()
                 ctime = int(ctime)
             else:
-                ctime = None
-            if tdat.get('private'):
-                continue
-            toons.append({
+                ctime = 0
+            data.append({
                 'name': tdat['name'],
-                'id': f'{toonid}/{tuid}',
+                'titleurl': f'{toonid}/{tuid}',
                 'ctime-s': ctime,
             })
+    data.sort(key=lambda item: -item['ctime-s'])
     gentime = int(datetime.now(timezone.utc).timestamp())
     with open('../imgdata/.sitemap.json', 'wt', encoding='utf8') as file:
-        file.write(json.dumps(dict(chars=data, toons=toons, gentime=gentime)))
+        file.write(json.dumps(dict(data=data, gentime=gentime)))
     return False
 
 
