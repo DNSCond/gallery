@@ -13,7 +13,7 @@ class RTime extends HTMLTimeElement {
             timeValue = timeValue.toZonedDateTimeISO(timezone).until(
                 Temporal.Now.zonedDateTimeISO(timezone), untilOptions);
             const text = timeValue.toLocaleString();
-            this.textContent = text + ' ago';
+            this.textContent = (timeValue.blank ? 'now' : text + ' ago');
         }
     }
 }
