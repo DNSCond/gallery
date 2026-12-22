@@ -16,25 +16,25 @@ $json = readJSON(__DIR__ . '/imgdata/.sitemap.json');
 echo "<h1>RSS.html</h1>";
 ob_start(fn(string $string): string => normalize_newlines($string));
 if ($json) echo 'last updated at ' . mktimeTag($json['gentime']) . chr(10) ?>
-    <a href='<?= "/gallery/rss.php" ?>'>Actual RSS</a>
-    <DETAiLS>
-        <SUMmary>How to Read This</SUMmary>
-        <dl>
-            <dt>Href
-            <DD>The Clickable URL
-            <dt>published At
-            <DD>When the item is published.
-            <dt>type
-            <DD>either "Comic" for a new episode release or "Character" for a new character release.
-        </dl>
-    </DETAiLS>
-    <SCRIPT>
-        domContentLoadedPromise.then(() => {
-            document.querySelectorAll('time').forEach(each => {
-                each.textContent = new Date(each?.dateTime).toString().slice(4, 24);
-            });
+<a href='<?= "/gallery/rss.php" ?>'>Actual RSS</a>
+<DETAiLS>
+    <SUMmary>How to Read This</SUMmary>
+    <dl>
+        <dt>Href
+        <DD>The Clickable URL
+        <dt>published At
+        <DD>When the item is published.
+        <dt>type
+        <DD>either "Comic" for a new episode release or "Character" for a new character release.
+    </dl>
+</DETAiLS>
+<SCRIPT>
+    domContentLoadedPromise.then(() => {
+        document.querySelectorAll('time').forEach(each => {
+            each.textContent = new Date(each?.dateTime).toString().slice(4, 21);
         });
-    </SCRIPT><?= "\n";
+    });
+</SCRIPT><?= "\n";
 ob_end_flush();
 if ($json) {
     echo '<TABLE><tHEAD><TR><TH SCOPE=col>Href<TH SCOPE=col>published At<TH SCOPE=col>type<tBODY>';
@@ -64,4 +64,24 @@ function mktimeTag(int $unixSeconds): string
     $htmltime = gmdate($whatwg, $unixSeconds);
     $displaytime = gmdate($displayfromat, $unixSeconds);
     return "<Time DateTime=$htmltime>$displaytime</Time>";
-}
+} ?>
+<!--suppress JSPrimitiveTypeWrapperUsage -->
+<SCRIPT type=text/plain>
+    function extractHeaders(document) {
+        const links = Array(), metas = new Array;
+        for (let each of document.head.children) {
+            switch (each.tagName) {
+                case "META":
+                    if (each.hasAttribute('name'))
+                        metas.push({name: each.name, content: each.content});
+                    break;
+                case "LINK":
+                    metas.push({rel: each.rel.split(/\s+/), href: each.href});
+                    break;
+            }
+        }
+        return {metas, links};
+    }
+
+    console.info(JSON.stringify(extractHeaders(document), null, 2));
+</SCRIPT>
