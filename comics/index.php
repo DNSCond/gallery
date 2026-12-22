@@ -40,7 +40,7 @@ if ($dataURL !== '') {
         if (is_string($chapter['chdata']['released']))
             if ($time = strtotime($chapter['chdata']['released'])) {
                 $dt = gmdate('Y-m-d\\TH:i:s', $time);
-                $htmlTime = gmdate('D, Y-M-d H:i', $time) . "\x20UTC";
+                $htmlTime = gmdate('Y-M-d H:i', $time) . "\x20UTC";
                 echo "<DIV>(<time $is datetime={$dt}Z>$htmlTime</time>)</DIV>";
             }
         $thing += 1;

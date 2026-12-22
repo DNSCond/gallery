@@ -14,9 +14,8 @@ ol.episode-list {
     padding-left: 0;
 
     > li {
-        text-overflow: ellipsis;
         white-space: nowrap;
-        overflow: hidden;
+        overflow-x: scroll;
         border: 3px solid gray;
         border-bottom: none;
         display: grid;
