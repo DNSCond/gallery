@@ -22,34 +22,34 @@ if ($json) echo 'last updated at ' . mktimeTag($json['gentime']) . chr(10) ?>
         <dl>
             <dt>Href
             <DD>The Clickable URL
-            <dt>type
-            <DD>either "Comic" for a new episode release or "Character" for a new character release.
             <dt>published At
             <DD>When the item is published.
+            <dt>type
+            <DD>either "Comic" for a new episode release or "Character" for a new character release.
         </dl>
     </DETAiLS>
     <SCRIPT>
         domContentLoadedPromise.then(() => {
             document.querySelectorAll('time').forEach(each => {
-                each.textContent = new Date(each?.dateTime).toString().slice(0, 24);
+                each.textContent = new Date(each?.dateTime).toString().slice(4, 24);
             });
         });
     </SCRIPT><?= "\n";
 ob_end_flush();
 if ($json) {
-    echo '<TABLE><tHEAD><TR><TH SCOPE=col>Href<TH SCOPE=col>type<TH SCOPE=col>published At<tBODY>';
+    echo '<TABLE><tHEAD><TR><TH SCOPE=col>Href<TH SCOPE=col>published At<TH SCOPE=col>type<tBODY>';
     foreach ($json['data'] as $item) {
         echo "\n<TR>";
         $name = htmlspecialchars12($item['name']);
         $timeAt = $item['ctime-s'] ? mktimeTag($item['ctime-s']) : 'Unknown';
         if (array_key_exists('charurl', $item)) {
             echo "<td><a href=/gallery/universe/{$item['charurl']}>$name</a>";
-            echo "<TD>Character";
+            $type = 'Character';
         } elseif (array_key_exists('titleurl', $item)) {
             echo "<td><a href=/gallery/comics/_{$item['titleurl']}>$name</a>";
-            echo "<TD>Comic";
-        }
-        echo "<TD>$timeAt";
+            $type = 'Comic';
+        } else $type = 'Error';
+        echo "<TD>$timeAt<TD>$type";
     }
     echo "\n</table>";
 }
@@ -57,9 +57,9 @@ if ($json) {
 function mktimeTag(int $unixSeconds): string
 {
     $whatwg = 'Y-m-d\\TH:i:s\\Z';
+    $displayfromat = 'M d Y H:i \\U\\T\\C';
     //$displayfromat = 'Y M d H:i \\U\\T\\C';
     //$displayfromat = 'M d Y H:i \\U\\T\\C';
-    $displayfromat = 'D M d Y H:i:s \\U\\T\\C';
     //$displayfromat = 'd-M-Y H:i:s \\U\\T\\C';
     $htmltime = gmdate($whatwg, $unixSeconds);
     $displaytime = gmdate($displayfromat, $unixSeconds);
