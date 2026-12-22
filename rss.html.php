@@ -64,24 +64,4 @@ function mktimeTag(int $unixSeconds): string
     $htmltime = gmdate($whatwg, $unixSeconds);
     $displaytime = gmdate($displayfromat, $unixSeconds);
     return "<Time DateTime=$htmltime>$displaytime</Time>";
-} ?>
-<!--suppress JSPrimitiveTypeWrapperUsage -->
-<SCRIPT type=text/plain>
-    function extractHeaders(document) {
-        const links = Array(), metas = new Array;
-        for (let each of document.head.children) {
-            switch (each.tagName) {
-                case "META":
-                    if (each.hasAttribute('name'))
-                        metas.push({name: each.name, content: each.content});
-                    break;
-                case "LINK":
-                    metas.push({rel: each.rel.split(/\s+/), href: each.href});
-                    break;
-            }
-        }
-        return {metas, links};
-    }
-
-    console.info(JSON.stringify(extractHeaders(document), null, 2));
-</SCRIPT>
+}
