@@ -23,11 +23,11 @@ if ($json) {
         $gmdate = gmdate($dtformat, $item['ctime-s']);
         if (array_key_exists('charurl', $item)) {
             /** @noinspection HtmlExtraClosingTag */
-            echo "\n<item><title>&quot;$name&quot; New Character Released</title>";
+            echo "\n<item><title>$name</title>";
             echo "<link>{$host}gallery/universe/{$item['charurl']}</link>";
         } elseif (array_key_exists('titleurl', $item)) {
             /** @noinspection HtmlExtraClosingTag */
-            echo "\n<item><title>&quot;$name&quot; New Chapter Released</title>";
+            echo "\n<item><title>$name</title>";
             echo "<link>{$host}gallery/comics/_{$item['titleurl']}</link>";
         } else continue;
         echo ($item['ctime-s'] ? "<pubDate>$gmdate</pubDate>" : '') . "</item>";

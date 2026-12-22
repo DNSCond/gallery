@@ -4,9 +4,9 @@ use function Helpers\htmlspecialchars12;
 function matchUniverses(string $universe): string
 {
     global $unidata;
-    $Favi_verse = $unidata;
-    if (array_key_exists($universe, $Favi_verse["unidata"])) {
-        return $Favi_verse["unidata"][$universe]["humanName"];
+    $Favi_verse = $unidata["unidata"];
+    if (array_key_exists($universe, $Favi_verse)) {
+        return $Favi_verse[$universe]["humanName"];
     } else return $universe;
 }
 

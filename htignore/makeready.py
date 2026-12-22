@@ -241,10 +241,10 @@ def main(sent_to_server):
     #                 pass
     comic = comics(chardata=local, rev_map=reverse_map, sent_to_server=sent_to_server)
     r_turn = errors or misc['errored'] or mkstory(local, reverse_map, unidata)
-    return r_turn or comic['errored'] or sitemap(local, comic['database'])
+    return r_turn or comic['errored'] or sitemap(local, comic['database'], unidata)
 
 
-def sitemap(chardata, toondata):
+def sitemap(chardata, toondata, unidata):
     data = list()
     for unin, unid in chardata.items():
         for cuid, cdat in unid.items():
@@ -256,12 +256,16 @@ def sitemap(chardata, toondata):
                 ltime = 0
             if cdat['main.json'].get('private'):
                 continue
+            # human_name = cdat['main.json'].get('UniverseId', unin)
+            # human_name = unidata.get(human_name, {'humanName': 'Unknown Universe'})['humanName']
             data.append({
-                'name': cdat['main.json']['name'],
-                'ctime-s': int(dtime),
-                'charurl': f'{unin}/{cuid}',
-                'lastmod-s': ltime, })
+                'name': cdat['main.json']['name'], 'lastmod-s': ltime,
+                'ctime-s': int(dtime), 'charurl': f'{unin}/{cuid}',
+            })
+            # HumanName
+            # 'scope': cdat['main.json'].get('UniverseId', ''), 'scopeHN': human_name,
     for toonid, toonobj in toondata.items():
+        # human_name = toonobj['datatoon']['name']
         for tuid, tdat in toonobj['eps'].items():
             tdat = tdat['chdata']
             if ctime := tdat.get('released'):
@@ -274,6 +278,7 @@ def sitemap(chardata, toondata):
                 'titleurl': f'{toonid}/{tuid}',
                 'ctime-s': ctime,
             })
+            # 'scope': toonid, 'scopeHN': human_name,
     data.sort(key=lambda item: -item['ctime-s'])
     gentime = int(datetime.now(timezone.utc).timestamp())
     with open('../imgdata/.sitemap.json', 'wt', encoding='utf8') as file:

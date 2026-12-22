@@ -1,38 +1,67 @@
-<?= '<!DOCTYPE html><HTML lang=en><META charset=UTF-8><title>RSS.html (ANTRequest.nl)</title>';
-echo '<STYLE>body{font-family:monospace,monospace}li{margin:0.5em}</STYLE>';
-echo '<LINK rel=canonical href=https://antrequest.nl/gallery/rss.html.php>';
-echo '<LINK rel=alternate href=https://antrequest.nl/gallery/rss.php>';
+<?= "<!DOCTYPE html><HTML lang=en><META charset=UTF-8><title>RSS.html (ANTRequest.nl)</title>\n";
+echo "\x3cscript src=/require/header3/domContentLoadedPromise.js>\x3c/script>" . chr(10);
+echo '<LINK rel=canonical href=https://antrequest.nl/gallery/rss.html.php>' . chr(10);
+echo '<base href=/><STYLE>body{font-family:monospace,monospace}</STYLE>' . chr(10);
+echo '<meta name=viewport content="width=device-width,initial-scale=1">' . chr(10);
+echo '<LINK rel=alternate href=https://antrequest.nl/gallery/rss.php>' . chr(10);
+echo "<META name=generator content=Favicond-RSShtml/0.1.0>" . chr(10);
 
 use function Helpers\Getters\readJSON;
 use function Helpers\htmlspecialchars12;
+use function Helpers\normalize_newlines;
 
-$host = 'https://antrequest.nl/';
 require_once "{$_SERVER['DOCUMENT_ROOT']}/require/helpers.php";
 $json = readJSON(__DIR__ . '/imgdata/.sitemap.json');
 
-echo "\n<h1>RSS.html</h1>";
+echo "<h1>RSS.html</h1>";
+ob_start(fn(string $string): string => normalize_newlines($string));
+if ($json) echo 'last updated at ' . mktimeTag($json['gentime']) . chr(10) ?>
+    <a href='<?= "/gallery/rss.php" ?>'>Actual RSS</a>
+    <DETAiLS>
+        <SUMmary>How to Read This</SUMmary>
+        <dl>
+            <dt>Href
+            <DD>The Clickable URL
+            <dt>type
+            <DD>either "Comic" for a new episode release or "Character" for a new character release.
+            <dt>published At
+            <DD>When the item is published.
+        </dl>
+    </DETAiLS>
+    <SCRIPT>
+        domContentLoadedPromise.then(() => {
+            document.querySelectorAll('time').forEach(each => {
+                each.textContent = new Date(each?.dateTime).toString().slice(0, 24);
+            });
+        });
+    </SCRIPT><?= "\n";
+ob_end_flush();
 if ($json) {
-    echo 'last updated at ' . mktimeTag($json['gentime']);
-    echo '<TABLE><tHEAD><TR><TH SCOPE=row>Href<TH SCOPE=row>published At<TH SCOPE=row>type<tBODY>';
+    echo '<TABLE><tHEAD><TR><TH SCOPE=col>Href<TH SCOPE=col>type<TH SCOPE=col>published At<tBODY>';
     foreach ($json['data'] as $item) {
+        echo "\n<TR>";
         $name = htmlspecialchars12($item['name']);
         $timeAt = $item['ctime-s'] ? mktimeTag($item['ctime-s']) : 'Unknown';
         if (array_key_exists('charurl', $item)) {
-            echo "\n<TR><td><a href={$host}gallery/universe/{$item['charurl']}>&quot;$name&quot; New Character Released</a>";
-            echo "<TD>$timeAt<TD>Character";
+            echo "<td><a href=/gallery/universe/{$item['charurl']}>$name</a>";
+            echo "<TD>Character";
         } elseif (array_key_exists('titleurl', $item)) {
-            echo "\n<TR><td><a href={$host}gallery/comics/_{$item['titleurl']}>&quot;$name&quot; New Chapter Released</a>";
-            echo "<TD>$timeAt<TD>Comic";
+            echo "<td><a href=/gallery/comics/_{$item['titleurl']}>$name</a>";
+            echo "<TD>Comic";
         }
+        echo "<TD>$timeAt";
     }
-    /** @noinspection HtmlUnknownTarget */
-    echo "\n</table><SCRIPT src=/gallery/statics/rtime.js></SCRIPT>";
+    echo "\n</table>";
 }
+// <SCRIPT src=/gallery/statics/rtime.js></SCRIPT>
 function mktimeTag(int $unixSeconds): string
 {
     $whatwg = 'Y-m-d\\TH:i:s\\Z';
-    $displayfromat = 'D M, d M Y H:i:00 \\U\\T\\C';
+    //$displayfromat = 'Y M d H:i \\U\\T\\C';
+    //$displayfromat = 'M d Y H:i \\U\\T\\C';
+    $displayfromat = 'D M d Y H:i:s \\U\\T\\C';
+    //$displayfromat = 'd-M-Y H:i:s \\U\\T\\C';
     $htmltime = gmdate($whatwg, $unixSeconds);
     $displaytime = gmdate($displayfromat, $unixSeconds);
-    return "<time datetime=$htmltime is=r-time>$displaytime</time>";
+    return "<Time DateTime=$htmltime>$displaytime</Time>";
 }
