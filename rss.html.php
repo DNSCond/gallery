@@ -13,7 +13,7 @@ use function Helpers\normalize_newlines;
 require_once "{$_SERVER['DOCUMENT_ROOT']}/require/helpers.php";
 $json = readJSON(__DIR__ . '/imgdata/.sitemap.json');
 
-echo "<h1>RSS.html</h1>";
+echo "<h1><A href=/>RSS.html</a></h1>";
 ob_start(fn(string $string): string => normalize_newlines($string));
 if ($json) echo 'last updated at ' . mktimeTag($json['gentime']) . chr(10) ?>
 <a href='<?= "/gallery/rss.php" ?>'>Actual RSS</a>
