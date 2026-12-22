@@ -36,12 +36,12 @@ if ($dataURL !== '') {
             ['avif', 'webp', 'png'], "{$chapter['chdata']['name']}'s Thumbnail",
             array('thumb202'), null, highPriority: 2);
         $href = "href=comics/_$dataURL/$chapterId";
-        echo "<li><a $href>$img</a>\x20<a $href>$htmlName</a>\x20";
+        echo "<Li><DIV><a $href>$img</a></DIV><DIV><a $href>$htmlName</a></DIV>";
         if (is_string($chapter['chdata']['released']))
             if ($time = strtotime($chapter['chdata']['released'])) {
-                $htmlTime = gmdate('D, Y-M-d H:i:s', $time) . "\x20UTC";
                 $dt = gmdate('Y-m-d\\TH:i:s', $time);
-                echo "(<time $is datetime={$dt}Z>$htmlTime</time>)";
+                $htmlTime = gmdate('D, Y-M-d H:i', $time) . "\x20UTC";
+                echo "<DIV>(<time $is datetime={$dt}Z>$htmlTime</time>)</DIV>";
             }
         $thing += 1;
     }

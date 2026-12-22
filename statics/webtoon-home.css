@@ -11,15 +11,36 @@
 }
 
 ol.episode-list {
-    border: 3px solid gray;
     padding-left: 0;
 
     > li {
         text-overflow: ellipsis;
         white-space: nowrap;
         overflow: hidden;
+        border: 3px solid gray;
+        border-bottom: none;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-rows: auto auto;
 
-        &:not(:last-child) {
+        grid-template-areas: "first second" "first third";
+        column-gap: 1ch;
+
+        > div:nth-child(1) {
+            grid-area: first;
+        }
+
+        > div:nth-child(2) {
+            grid-area: second;
+            align-self: end;
+        }
+
+
+        > div:nth-child(3) {
+            grid-area: third;
+        }
+
+        &:last-child {
             border-bottom: 3px solid gray;
         }
     }
