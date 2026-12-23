@@ -4,7 +4,10 @@ echo "<LINK rel=canonical href=https://antrequest.nl/gallery/rss.html.php>\n";
 echo "<base href=/><STYLE>body{font-family:monospace,monospace}</STYLE>\n";
 echo "<meta name=viewport content='width=device-width,initial-scale=1'>\n";
 echo "<LINK rel=alternate href=https://antrequest.nl/gallery/rss.php>\n";
-echo "<META name=generator content=Favicond-RSShtml/0.1.0>\n";
+echo "<META name=generator content=Favicond-RSShtml/0.2.0>\n";
+
+/** @noinspection HtmlUnknownTarget */
+echo "<link rel=alternate type=application/rss+xml title='ANTRequest RSS Feed' href=/gallery/rss.php>";
 
 use function Helpers\Getters\readJSON;
 use function Helpers\htmlspecialchars12;
@@ -22,10 +25,12 @@ if ($json) echo 'last updated at ' . mktimeTag($json['gentime']) . "\n" ?>
         <dl>
             <dt>Href
             <DD>The Clickable URL
-            <dt>published At
+            <dt>published
             <DD>When the item is published.
             <dt>type
             <DD>either "Comic" for a new episode release or "Character" for a new character release.
+            <dt>by
+            <DD>who made the item
         </dl>
     </DETAiLS>
     <SCRIPT type=module>
@@ -36,7 +41,7 @@ if ($json) echo 'last updated at ' . mktimeTag($json['gentime']) . "\n" ?>
     </SCRIPT><?= "\n";
 ob_end_flush();
 if ($json) {
-    echo '<TABLE><tHEAD><TR><TH SCOPE=col>Href<TH SCOPE=col>published At<TH SCOPE=col>by<TH SCOPE=col>type<tBODY>';
+    echo '<TABLE><tHEAD><TR><TH SCOPE=col>Href<TH SCOPE=col>published<TH SCOPE=col>by<TH SCOPE=col>type<tBODY>';
     foreach ($json['data'] as $item) {
         echo "\n<TR>";
         $name = htmlspecialchars12($item['name']);
@@ -49,7 +54,7 @@ if ($json) {
             $type = 'Comic';
         } else $type = 'Error';
         $author = match ($item['by']) {
-            "antboiy" => '<a referrerpolicy=no-referrer Href=https://www.reddit.com/user/antboiy>u/antboiy</a>',
+            "antboiy" => '<a referrerpolicy=no-referrer Href=https://www.reddit.com/u/antboiy>u/antboiy</a>',
             "dnscond" => '<a referrerpolicy=no-referrer Href=https://github.com/DNSCond/>DNSCond</a>',
             default => 'ANTRequest',
         };
@@ -57,14 +62,11 @@ if ($json) {
     }
     echo "\n</table>";
 }
-// <SCRIPT src=/gallery/statics/rtime.js></SCRIPT>
+
 function mktimeTag(int $unixSeconds): string
 {
     $whatwg = 'Y-m-d\\TH:i:s\\Z';
     $displayfromat = 'M d Y H:i \\U\\T\\C';
-    //$displayfromat = 'Y M d H:i \\U\\T\\C';
-    //$displayfromat = 'M d Y H:i \\U\\T\\C';
-    //$displayfromat = 'd-M-Y H:i:s \\U\\T\\C';
     $htmltime = gmdate($whatwg, $unixSeconds);
     $displaytime = gmdate($displayfromat, $unixSeconds);
     return "<Time DateTime=$htmltime>$displaytime</Time>";

@@ -17,7 +17,7 @@ if ($json) {
     $gentime = gmdate($genformat, $json['gentime']);
     echo "<lastBuildDate>$gentime</lastBuildDate>";
     echo "<!-- ttl is minutes--><ttl>" . floor($maxage / 60) . "</ttl>\n";
-    $dtformat = 'D, d M Y H:i:00 \\G\\M\\T';
+    $dtformat = 'D, d M Y H:i:s \\G\\M\\T';
     foreach ($json['data'] as $item) {
         $name = htmlspecialchars12($item['name']);
         $gmdate = gmdate($dtformat, $item['ctime-s']);
