@@ -259,8 +259,9 @@ def sitemap(chardata, toondata, unidata):
             # human_name = cdat['main.json'].get('UniverseId', unin)
             # human_name = unidata.get(human_name, {'humanName': 'Unknown Universe'})['humanName']
             data.append({
-                'name': cdat['main.json']['name'], 'lastmod-s': ltime,
+                'name': cdat['main.json']['name'],
                 'ctime-s': int(dtime), 'charurl': f'{unin}/{cuid}',
+                'lastmod-s': ltime, 'by': cdat['main.json'].get('by'),
             })
             # HumanName
             # 'scope': cdat['main.json'].get('UniverseId', ''), 'scopeHN': human_name,
@@ -276,7 +277,7 @@ def sitemap(chardata, toondata, unidata):
             data.append({
                 'name': tdat['name'],
                 'titleurl': f'{toonid}/{tuid}',
-                'ctime-s': ctime,
+                'ctime-s': ctime, 'by': None,
             })
             # 'scope': toonid, 'scopeHN': human_name,
     data.sort(key=lambda item: -item['ctime-s'])
