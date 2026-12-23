@@ -32,8 +32,6 @@ if ($dataURL !== '') {
         $htmlName = htmlspecialchars12("{$chapter['chdata']['name']}");
         $hashes = $chapter['imgs']['ep-thumb'];
         $img = '';
-        $author = 'ANTRequest';
-        $author = "by\x20$author";
         if (is_array($hashes)) $img = imageTag(null, $hashes,
             ['avif', 'webp', 'png'], "{$chapter['chdata']['name']}'s Thumbnail",
             array('thumb202'), null, highPriority: 2);
@@ -43,8 +41,8 @@ if ($dataURL !== '') {
             $time = strtotime($chapter['chdata']['released'])) {
             $dt = gmdate('Y-m-d\\TH:i:s', $time);
             $htmlTime = gmdate('Y-M-d H:i', $time);
-            echo "(<time $is datetime={$dt}Z>$htmlTime\x20UTC</time>, $author)";
-        } else echo "(Unknown date, $author)";
+            echo "(<time $is datetime={$dt}Z>$htmlTime\x20UTC</time>)";
+        } else echo "(Unknown date)";
         echo '</DIV>';
         $thing += 1;
     }
