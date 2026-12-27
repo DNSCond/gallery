@@ -26,7 +26,7 @@ create_head3($title = $humanTitle ? "$humanTitle (Comics)" : 'Comics', [
 echo "<div class=divs><h1>$title</h1><div><script src=statics/index.js type=module></script>";
 if ($dataURL !== '') {
     $is = 'is=relative-time';
-    $thing = 0;
+    $thing = 0; $timer = 0;
     echo "<h2>Episodes</h2><ol class=episode-list>";
     foreach ($datacar['data'][$_GET['titleURL']]['eps'] as $chapterId => $chapter) {
         $htmlName = htmlspecialchars12("{$chapter['chdata']['name']}");
@@ -37,13 +37,14 @@ if ($dataURL !== '') {
             array('thumb202'), null, highPriority: 2);
         $href = "href=comics/_$dataURL/$chapterId";
         echo "<Li><DIV><a $href>$img</a></DIV><DIV><a $href>$htmlName</a></DIV><DIV>";
+        echo "(#" . ++$timer;
         if (is_string($chapter['chdata']['released']) &&
             $time = strtotime($chapter['chdata']['released'])) {
             $dt = gmdate('Y-m-d\\TH:i:s', $time);
             $htmlTime = gmdate('Y-M-d H:i', $time);
-            echo "(<time $is datetime={$dt}Z>$htmlTime\x20UTC</time>)";
-        } else echo "(Unknown date)";
-        echo '</DIV>';
+            echo ",\x20<Time $is DateTime={$dt}Z>$htmlTime\x20UTC</TiME>";
+        } else echo "<SPAN>Unknown date,/SPAN>";
+        echo ')</DIV>';
         $thing += 1;
     }
     echo "</ol>";
