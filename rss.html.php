@@ -52,7 +52,11 @@ if ($json) {
         } elseif (array_key_exists('titleurl', $item)) {
             echo "<td><a href=/gallery/comics/_{$item['titleurl']}>$name</a>";
             $type = 'Comic';
-        } else $type = 'Error';
+        } elseif (array_key_exists('bodyHTML', $item)) {
+            echo "<td><DIV>{$item['bodyHTML']}</DIV>";
+            $type = $item['name'];
+        } else echo "<td>" . ($type = 'Error');
+
         $author = match ($item['by']) {
             "antboiy" => '<a referrerpolicy=no-referrer Href=https://www.reddit.com/u/antboiy>u/antboiy</a>',
             "dnscond" => '<a referrerpolicy=no-referrer Href=https://github.com/DNSCond/>DNSCond</a>',

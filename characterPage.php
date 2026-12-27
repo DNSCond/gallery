@@ -105,13 +105,14 @@ create_head3($title = "{$datachar['name']}$aiMode (ANT's Character Gallery)", [
             if (array_key_exists('creationDate', $datachar)) {
                 $creationDate = strtotime("{$datachar['creationDate']}");
                 $datachar['creationDate'] = toHTMLDatetime($creationDate);
-                if (array_key_exists('LastModified', $datachar)) {
+                /*if (array_key_exists('LastModified', $datachar)) {
                     $LastModified = strtotime("{$datachar['LastModified']}");
                     $datachar['LastModified'] = toHTMLDatetime($LastModified);
                 } else {
                     $LastModified = $creationDate;
                     $datachar['LastModified'] = $datachar['creationDate'];
-                }
+                }*/
+                unset($datachar['LastModified']);
                 if (array_key_exists('registerDate', $datachar)) {
                     $registerDate = strtotime("{$datachar['registerDate']}");
                     $datachar['registerDate'] = toHTMLDatetime($registerDate);
@@ -161,9 +162,30 @@ create_head3($title = "{$datachar['name']}$aiMode (ANT's Character Gallery)", [
                         $alt, $classArray, $aiAlways ? null : 'webp');
                 if ($img) return "<div class=store-div>$img<div class=altText>$alt</div>$pngButton</div>";
                 return '';
-            } ?></div>
+            }
+
+
+            ?></div>
     </div>
-    <div class=divs><?= "\n$characterInfo\n\x20\x20\x20\x20" ?></div>
+    <div><?= $characterInfo ? "<DIV class=divs>\n$characterInfo\n\x20\x20\x20\x20</DIV>" : '';
+        if (is_array($chardata['changelog'])) {
+            echo '<DIV class=divs><h2>Changelog</h2>';
+            echo '<TABLE><tHEAD><TR><TH SCOPE=col>when<TH SCOPE=col>by<TH SCOPE=col>what<tBODY>';
+            usort($chardata['changelog'], fn($le, $ri) => $ri['datetime'] - $le['datetime']);
+            foreach ($chardata['changelog'] as $changeLogEntry) {
+                $time = $changeLogEntry['datetime'];
+                $dt = gmdate('Y-m-d\\TH:i:s', $time);
+                $htmlTime = gmdate('Y-M-d H:i', $time);
+                $author = match ($changeLogEntry['user']) {
+                    "antboiy" => '<a referrerpolicy=no-referrer Href=https://www.reddit.com/u/antboiy>u/antboiy</a>',
+                    "dnscond" => '<a referrerpolicy=no-referrer Href=https://github.com/DNSCond/>DNSCond</a>',
+                    default => 'ANTRequest',
+                };
+                echo "<TR><Td><Time DateTime={$dt}Z>$htmlTime\x20UTC</TiME><TD>$author<tD>" .
+                        '<DiV>' . htmlspecialchars12($changeLogEntry['body']) . '</DiV>';
+            }
+            echo '</table></DIV>';
+        } ?></div>
     <div class=divs><?= "<h2 id=gallery>Gallery</h2><div class='margin-right border'>";
         echo galleryListing($item["main-see"], 'Main Appearance', false);
         echo galleryListing($item['main-ai'], 'Main Ai Appearance', true);

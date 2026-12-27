@@ -33,6 +33,7 @@ def main(sent_to_server):
         file.write('<FilesMatch "\\.json$">')
         file.write('\nRequire all denied')
         file.write('\n</FilesMatch>\n')
+    changelog_entries = list()
     for i in glob('universe-images/*/*/'):
         with open(pathlib.Path(i) / 'main.json', 'rb') as jsonfile:
             try:
@@ -41,6 +42,13 @@ def main(sent_to_server):
                 print('error while proccessing:', (pathlib.Path(i) / 'main.json').resolve())
                 errors = True
                 continue
+        if (pathlib.Path(i) / 'changelog.txt').exists():
+            url = 'http://localhost/gallery/dev-only/parseSimpleChangelogTextFormat.php'
+            with open(pathlib.Path(i) / 'changelog.txt', 'rt', encoding='utf8') as file:
+                changelog = (requests.post(url, file.read()).json())
+                changelog_entries.append(changelog)
+        else:
+            changelog = None
         for path in pathlib.Path(i).iterdir():
             if path.is_file():
                 if path.suffix in {'.html', '.php'}:
@@ -60,7 +68,8 @@ def main(sent_to_server):
                 local[path.parent.parent.name][path.parent.name] = local \
                     [path.parent.parent.name].get(path.parent.name, {
                     'charId': path.parent.name, 'assets': list(),
-                    'main.json': main_json, 'htdesc': None})
+                    'main.json': main_json, 'htdesc': None,
+                    'changelog': changelog})
                 hashed = f'{hash}{path.suffix}'
                 resp = requests.get(f'http://localhost/gallery/dev-only/imgdata.php?hash={hashed}')
                 sizes = resp.headers.get('image-size')
@@ -240,11 +249,12 @@ def main(sent_to_server):
     #                         write_file(file, formats, inner['main.json'], charid, univ, unidata)
     #                 pass
     comic = comics(chardata=local, rev_map=reverse_map, sent_to_server=sent_to_server)
+    sitemapped = sitemap(local, comic['database'], unidata, changelog_entries)
     r_turn = errors or misc['errored'] or mkstory(local, reverse_map, unidata)
-    return r_turn or comic['errored'] or sitemap(local, comic['database'], unidata)
+    return r_turn or comic['errored'] or sitemapped
 
 
-def sitemap(chardata, toondata, unidata):
+def sitemap(chardata, toondata, _unidata, changelog_entries):
     data = list()
     for unin, unid in chardata.items():
         for cuid, cdat in unid.items():
@@ -280,6 +290,14 @@ def sitemap(chardata, toondata, unidata):
                 'ctime-s': ctime, 'by': None,
             })
             # 'scope': toonid, 'scopeHN': human_name,
+    for inner_changelog_entries in changelog_entries:
+        for changelog_entry in inner_changelog_entries:
+            data.append({
+            'name': 'Character Update',
+            'ctime-s': changelog_entry['datetime'],
+            'by': changelog_entry['user'],
+            'bodyHTML': changelog_entry['body'],
+        })
     data.sort(key=lambda item: -item['ctime-s'])
     gentime = int(datetime.now(timezone.utc).timestamp())
     with open('../imgdata/.sitemap.json', 'wt', encoding='utf8') as file:

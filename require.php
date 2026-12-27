@@ -1,4 +1,7 @@
-<?php require_once "{$_SERVER['DOCUMENT_ROOT']}/require/helpers.php";
+<?php use function Helpers\normalize_newlines;
+
+require_once "{$_SERVER['DOCUMENT_ROOT']}/require/helpers.php";
+require_once "DT-APi.php";
 
 function fetchThingOrNull(array $current, array $properties): mixed
 {
@@ -14,9 +17,22 @@ function fetchThingOrNull(array $current, array $properties): mixed
     return $current;
 }
 
-function array__get_key_as_boolean(string $key, array $array): bool
+function parseSimpleChangelogTextFormat(string $string): array
 {
-    if (array_key_exists($key, $array)) {
-        return (bool)$array[$key];
-    } else return false;
+    $result = array();
+    $item = null;
+    $lines = explode("\n", normalize_newlines($string));
+    foreach ($lines as $line) {
+        if (preg_match('/^--- *(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})Z ([a-z0-9A-Z\\-_]+)/',
+            $line, $matches)) {
+            if (is_array($item)) $result[] = $item;
+            // mkdatetime is like gmmktime
+            $datetime = mkdatetime(+$matches[4], +$matches[5], +$matches[6], +$matches[2] - 1, +$matches[3], +$matches[1]);
+            $item = array('datetime' => $datetime, 'user' => "$matches[7]", 'body' => '');
+        } elseif (is_array($item)) {
+            $item['body'] .= ($item['body'] !== '' ? "\n" : '') . "$line";
+        }
+    }
+    if (is_array($item)) $result[] = $item;
+    return $result;
 }
