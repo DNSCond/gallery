@@ -12,17 +12,11 @@ if (images / (path := input('charactername:'))).exists():
     exit()
 
 (images / path / 'gallery/ai').mkdir(parents=True, exist_ok=True)
-with open(images / path / 'main.json',
-          'wt', encoding='utf8') as file:
-    evilize = '1970-01-01T00:00:00Z'
-    file.write(json.dumps(dict(
-        name='/*Unknown-Name*/',
-        UniverseId='Favicond-Unknown',
-        creationDate=evilize,
-        LastModified=evilize,
-        registerDate=evilize,
-    ), indent=2))
+with open(images / path / 'main.json', 'wt', encoding='utf8') as file:
+    file.write(json.dumps(dict(name='/*Unknown-Name*/', UniverseId='Favicond-Unknown'), indent=2))
 with (open(imagep / 'main' / 'placeholder.kra', 'rb') as src,
       open(images / path / 'main.kra', 'wb') as out):
     out.write(src.read())
+with open(images / path / 'main.kra', 'wt', encoding='utf8') as file:
+    file.write('--- 1970-01-01T00:00:00Z ANTRequest\n\n')
 pass
