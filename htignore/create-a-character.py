@@ -18,5 +18,5 @@ with (open(imagep / 'main' / 'placeholder.kra', 'rb') as src,
       open(images / path / 'main.kra', 'wb') as out):
     out.write(src.read())
 with open(images / path / 'changelog.txt', 'wt', encoding='utf8') as file:
-    file.write('--- 1970-01-01T00:00:00Z ANTRequest\n\n')
+    file.write('--- 1970-01-01T00:00:00Z ANTRequest\nCharacter Created')
 pass
