@@ -99,28 +99,6 @@ create_head3($title = "{$datachar['name']}$aiMode (ANT's Character Gallery)", [
             $matchUniverses = matchUniverses($uniname);
             $datachar['charId'] = "$uniSlugName/$charId";
             $datachar['UniverseId'] = new HTMLSafeEscaped("<data value=$uniname>$matchUniverses</data>");
-            $registerDate =
-            $LastModified =
-            $creationDate = INF;
-            if (array_key_exists('creationDate', $datachar)) {
-                $creationDate = strtotime("{$datachar['creationDate']}");
-                $datachar['creationDate'] = toHTMLDatetime($creationDate);
-                /*if (array_key_exists('LastModified', $datachar)) {
-                    $LastModified = strtotime("{$datachar['LastModified']}");
-                    $datachar['LastModified'] = toHTMLDatetime($LastModified);
-                } else {
-                    $LastModified = $creationDate;
-                    $datachar['LastModified'] = $datachar['creationDate'];
-                }*/
-                unset($datachar['LastModified']);
-                if (array_key_exists('registerDate', $datachar)) {
-                    $registerDate = strtotime("{$datachar['registerDate']}");
-                    $datachar['registerDate'] = toHTMLDatetime($registerDate);
-                } else {
-                    $registerDate = $creationDate;
-                    $datachar['registerDate'] = $datachar['creationDate'];
-                }
-            }
             function toHTMLDatetime(int $time): HTMLSafeEscaped
             {
                 if ($time === 0) return new HTMLSafeEscaped("<span>Unknown</span>");

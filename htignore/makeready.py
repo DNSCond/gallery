@@ -42,6 +42,14 @@ def main(sent_to_server):
                 print('error while proccessing:', (pathlib.Path(i) / 'main.json').resolve())
                 errors = True
                 continue
+        if main_json.get('private'):
+            continue
+        if 'creationDate' in main_json:
+            del main_json['creationDate']
+        if 'registerDate' in main_json:
+            del main_json['registerDate']
+        if 'LastModified' in main_json:
+            del main_json['LastModified']
         if (pathlib.Path(i) / 'changelog.txt').exists():
             url = 'http://localhost/gallery/dev-only/parseSimpleChangelogTextFormat.php'
             with open(pathlib.Path(i) / 'changelog.txt', 'rt', encoding='utf8') as file:
@@ -50,6 +58,7 @@ def main(sent_to_server):
                     charurl=pathlib.Path(i),
                     name=main_json['name'],
                     changelog=changelog))
+                main_json['creationDate'] = min(item['datetime'] for item in changelog)
         else:
             changelog = None
         for path in pathlib.Path(i).iterdir():
@@ -187,28 +196,13 @@ def main(sent_to_server):
             unidata[uniname].update({"wiAi": dict(), 'noAi': {'webp': {
                 'hash': '404placeholder.webp', 'w': 800, 'h': 1280, 't': 'image/webp'
             }}, 'chars': len(local[uniname].keys())})
-    new = dict(main=local['main'])
+    new = dict()  # main=local['main']
     for key, val in local.items():
-        if key == 'main': continue
+        # if key == 'main': continue
         sorted_items = [(inner_key, inner_val) for inner_key, inner_val in val.items()]
         sorted_items.sort(key=lambda dat: (
-            1 if dat[1]["main.json"]['UniverseId'] == 'RecycleReady' else 0,
-            0))  # datetime.fromisoformat(dat[1]["main.json"]['creationDate']).timestamp()
+            1 if dat[1]["main.json"]['UniverseId'] == 'RecycleReady' else 0, 0))
         new[key] = {char_id: char_data for char_id, char_data in sorted_items}
-    local = new
-    step0 = [(key, val) for key, val in local['main'].items()]
-    step0.sort(key=lambda dat: datetime.fromisoformat(dat[1]["main.json"]['creationDate']).timestamp())
-
-    def get_sort_key(item):
-        u_id = str(item[1]["main.json"].get('UniverseId', ''))
-        is_favicond = 0 if u_id == 'Favicond-Main' else 1
-        return is_favicond, unidata.get(u_id, dict()).get('humanName', u_id)
-
-    # Sort the items according to UniverseId custom hierarchy
-    sorted_items = sorted(step0, key=get_sort_key)
-    # Reconstruct local['main'] back into its original dict structure { char_id: char_data }
-    local['main'] = {char_id: char_data for char_id, char_data in sorted_items}
-    pass  # gemini end
     copyfile('404placeholder.webp', '../imgdata/404placeholder.webp')
     reverse_map = dict()
     for unid, char in local.items():
@@ -224,60 +218,61 @@ def main(sent_to_server):
                 .replace('/', '_').replace('+', '-').replace('=', str())[0::truncated_len]
         with open(f'../{folder}/{hashed}.html.json', 'wt', encoding='utf8') as file:
             htdata = html_to_jsonml(
-                '<body>' + content.replace(b'\r\n', b'\n')
+                '<!DOCTYPE html><META charset'
+                '=UTF-8><body>' + content.replace(b'\r\n', b'\n')
                 .replace(b'\r', b'\n').decode('utf-8') + '</body>')
             file.write(json.dumps(process_htdata(htdata, reverse_map)))
         local[pathlib.Path(htmld).parent.parent.name] \
             [pathlib.Path(htmld).parent.name] \
             ["htdesc"] = f"{hashed}.html.json"
         # print(pathlib.Path(htmld).resolve())
+    comic = comics(chardata=local, rev_map=reverse_map, sent_to_server=sent_to_server)
+    sitemapped = sitemap(local, comic['database'], unidata, changelog_entries)
+    step0 = [(key, val) for key, val in local['main'].items()]
+    step0.sort(key=lambda dat: dat[1]["main.json"]['creationDate'])
+
+    def get_sort_key(item):
+        u_id = str(item[1]["main.json"].get('UniverseId', ''))
+        is_favicond = 0 if u_id == 'Favicond-Main' else 1
+        return is_favicond, unidata.get(u_id, dict()).get('humanName', u_id)
+
+    # Sort the items according to UniverseId custom hierarchy
+    sorted_items = sorted(step0, key=get_sort_key)
+    # Reconstruct local['main'] back into its original dict structure { char_id: char_data }
+    local['main'] = {char_id: char_data for char_id, char_data in sorted_items}
+    for dictee in  local.values():
+        for char in dictee.values():
+            del char['main.json']['creationDate']
     with open(f'../{folder}/.assets.json', 'wt', encoding='utf8') as file:
         file.write(json.dumps(dict(
             chardata=local, unidata=unidata, rev_map=reverse_map,
         ), sort_keys=False))  # , indent=2
     misc = makeready2()
-    # with open('../imgdata/.htaccess', 'at', encoding='utf8') as file:
-    #     for univ, outer in local.items():
-    #         for charid, inner in outer.items():
-    #             if inner['main-see']:
-    #                 for data in inner['main-see'].values():
-    #                     write_file(file, data, inner['main.json'], charid, univ, unidata)
-    #                 for data in inner['main-ai'].values():
-    #                     write_file(file, data, inner['main.json'], charid, univ, unidata)
-    #                 for thing in inner['asset2'].values():
-    #                     for formats in thing.values():
-    #                         write_file(file, formats, inner['main.json'], charid, univ, unidata)
-    #                 for thing in inner['assetAi'].values():
-    #                     for formats in thing.values():
-    #                         write_file(file, formats, inner['main.json'], charid, univ, unidata)
-    #                 pass
-    comic = comics(chardata=local, rev_map=reverse_map, sent_to_server=sent_to_server)
-    sitemapped = sitemap(local, comic['database'], unidata, changelog_entries)
     r_turn = errors or misc['errored'] or mkstory(local, reverse_map, unidata)
     return r_turn or comic['errored'] or sitemapped
 
 
-def sitemap(chardata, toondata, _unidata, changelog_entries):
+def sitemap(_chardata, toondata, _unidata, changelog_entries):
     data = list()
-    for unin, unid in chardata.items():
-        for cuid, cdat in unid.items():
-            dtime = datetime.fromisoformat(cdat['main.json']['creationDate']).timestamp()
-            if ltime := cdat['main.json'].get('creationDate'):
-                ltime = datetime.fromisoformat(ltime).timestamp()
-                ltime = int(ltime)
-            else:
-                ltime = 0
-            if cdat['main.json'].get('private'):
-                continue
-            # human_name = cdat['main.json'].get('UniverseId', unin)
-            # human_name = unidata.get(human_name, {'humanName': 'Unknown Universe'})['humanName']
-            data.append({
-                'name': cdat['main.json']['name'],
-                'charurl': f'{unin}/{cuid}', 'ctime-s': int(dtime),
-                'lastmod-s': ltime, 'by': cdat['main.json'].get('by'),
-            })
-            # HumanName
-            # 'scope': cdat['main.json'].get('UniverseId', ''), 'scopeHN': human_name,
+    # for unin, unid in chardata.items():
+    #     for cuid, cdat in unid.items():
+    #         dtime = datetime.fromisoformat(cdat['main.json']['creationDate']).timestamp()
+    #         if ltime := cdat['main.json'].get('creationDate'):
+    #             ltime = datetime.fromisoformat(ltime).timestamp()
+    #             ltime = int(ltime)
+    #         else:
+    #             ltime = 0
+    #         if cdat['main.json'].get('private'):
+    #             continue
+    #         # human_name = cdat['main.json'].get('UniverseId', unin)
+    #         # human_name = unidata.get(human_name, {'humanName': 'Unknown Universe'})['humanName']
+    #         data.append({
+    #             'name': cdat['main.json']['name'],
+    #             'charurl': f'{unin}/{cuid}', 'ctime-s': int(dtime),
+    #             'lastmod-s': ltime, 'by': cdat['main.json'].get('by'),
+    #         })
+    #         # HumanName
+    #         # 'scope': cdat['main.json'].get('UniverseId', ''), 'scopeHN': human_name,
     for toonid, toonobj in toondata.items():
         # human_name = toonobj['datatoon']['name']
         for tuid, tdat in toonobj['eps'].items():

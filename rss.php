@@ -12,6 +12,7 @@ echo '<rss version="2.0"><channel>';
 echo "<title>Favicond's Character Gallery Change Feed</title><language>en-us</language>\n";
 echo "<docs>https://www.rssboard.org/rss-specification</docs><generator>Favicond-RSS/0.1.1</generator>";
 echo "<description>Favicond's Character Gallery Change Feed</description><link>$host</link>\n";
+echo'<!-- plain RSS may behave weirdly while im updating CharacterUpdate -->';
 $json = readJSON(__DIR__ . '/imgdata/.sitemap.json');
 if ($json) {
     $genformat = 'D, d M Y H:i:s \\G\\M\\T';
