@@ -1,5 +1,5 @@
 <?= "<!DOCTYPE html><HTML lang=en><META charset=UTF-8><title>RSS.html (ANTRequest.nl)</title><base href=/>";
-echo "<STYLE>body{font-family:sans-serif}time,code{font-family:monospace,monospace}</STYLE>\n";
+echo "<STYLE>body{font-family:sans-serif}time,code{font-family:monospace,monospace}</STYLE>";
 echo "\n\x3cscript src=/require/header3/domContentLoadedPromise.js>\x3c/script>\n";
 echo "<LINK rel=canonical href=https://antrequest.nl/gallery/rss.html.php>\n";
 echo "<meta name=viewport content='width=device-width,initial-scale=1'>\n";
