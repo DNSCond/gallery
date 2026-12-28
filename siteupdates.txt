@@ -1,0 +1,8 @@
+--- 2026-12-28T10:13:23Z dnscond
+<var>registerDate</var> is going internal only. please dont rely on it.
+--- 2026-12-28T09:26:06Z dnscond
+for anyone relying on <var>creationDate</var> and <var>registerDate</var>, they are going away.
+use the new changelog if you need to.
+theyll be going away at <Time DateTime=2027-01-01T00:00:00.000Z>january first 2027</time>
+--- 2026-12-27T20:57:39Z dnscond
+LastModified Removed and Changelog added to each character page when it has entries.

@@ -5,6 +5,7 @@ $host = 'https://antrequest.nl/';
 require_once "{$_SERVER['DOCUMENT_ROOT']}/require/helpers.php";
 header('cache-control: public, max-age=' . ($maxage = 86400));
 header('content-type: application/rss+xml');
+//header('content-type: application/xml');
 header('content-disposition: inline');
 echo '<?xml version="1.0" encoding="UTF-8"?>';
 echo '<rss version="2.0"><channel>';
@@ -18,9 +19,11 @@ if ($json) {
     echo "<lastBuildDate>$gentime</lastBuildDate>";
     echo "<!-- ttl is minutes--><ttl>" . floor($maxage / 60) . "</ttl>\n";
     $dtformat = 'D, d M Y H:i:s \\G\\M\\T';
+    usort($json['data'], fn($le, $ri) => $ri['ctime-s'] - $le['ctime-s']);
     foreach ($json['data'] as $item) {
         $name = htmlspecialchars12($item['name']);
         $gmdate = gmdate($dtformat, $item['ctime-s']);
+        if (array_key_exists('bodyHTML', $item)) continue;
         if (array_key_exists('charurl', $item)) {
             /** @noinspection HtmlExtraClosingTag */
             echo "\n<item><title>$name</title>";

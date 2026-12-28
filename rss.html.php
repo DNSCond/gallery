@@ -1,7 +1,7 @@
-<?= "<!DOCTYPE html><HTML lang=en><META charset=UTF-8><title>RSS.html (ANTRequest.nl)</title>";
+<?= "<!DOCTYPE html><HTML lang=en><META charset=UTF-8><title>RSS.html (ANTRequest.nl)</title><base href=/>";
+echo "<STYLE>body{font-family:sans-serif}time,code{font-family:monospace,monospace}</STYLE>\n";
 echo "\n\x3cscript src=/require/header3/domContentLoadedPromise.js>\x3c/script>\n";
 echo "<LINK rel=canonical href=https://antrequest.nl/gallery/rss.html.php>\n";
-echo "<base href=/><STYLE>body{font-family:monospace,monospace}</STYLE>\n";
 echo "<meta name=viewport content='width=device-width,initial-scale=1'>\n";
 echo "<LINK rel=alternate href=https://antrequest.nl/gallery/rss.php>\n";
 echo "<META name=generator content=Favicond-RSShtml/0.2.0>\n";
@@ -23,14 +23,24 @@ if ($json) echo 'last updated at ' . mktimeTag($json['gentime']) . "\n" ?>
     <DETAiLS>
         <SUMmary>How to Read This</SUMmary>
         <dl>
-            <dt>Href
+            <dt><code>Href</code>
             <DD>The Clickable URL
-            <dt>published
+            <dt><code>published</code>
             <DD>When the item is published.
-            <dt>type
-            <DD>either "Comic" for a new episode release or "Character" for a new character release.
-            <dt>by
+            <dt><code>type</code>
+            <DD>either of the following.
+                <DL>
+                    <DT>"<code>Comic</code>"
+                    <DD>a new comic episode release.
+                    <DT>"<code>Character</code>"
+                    <DD>a new character release.
+                    <DT>"<code>Site Update</code>"
+                    <DD>a new Site Update.
+                </DL>
+            <dt><code>by</code>
             <DD>who made the item
+            <dt><code>change</code>
+            <DD>what the change is of the item.
         </dl>
     </DETAiLS>
     <SCRIPT type=module>
@@ -38,12 +48,28 @@ if ($json) echo 'last updated at ' . mktimeTag($json['gentime']) . "\n" ?>
         document.querySelectorAll('time').forEach(each => {
             each.textContent = new Date(each?.dateTime).toString().slice(4, 21);
         });
-    </SCRIPT><?= "\n";
+    </SCRIPT><?= "<!-- (new Date).toISOString() -->\n";
 ob_end_flush();
+require_once __DIR__ . '/require.php';
+if (file_exists('siteupdates.txt')) {
+    $siteupdates = 'siteupdates.txt'
+                |> file_get_contents(...)
+                |> parseSimpleChangelogTextFormat(...)
+                |> (fn($x) => array_map(fn($item) => array(
+                        'ctime-s' => $item['datetime'],
+                        'bodyHTML' => $item['body'],
+                        'name' => "Site Update",
+                        'by' => $item['user'],
+                ), $x));
+} else $siteupdates = array();
 if ($json) {
-    echo '<TABLE><tHEAD><TR><TH SCOPE=col>Href<TH SCOPE=col>published<TH SCOPE=col>by<TH SCOPE=col>type<tBODY>';
-    foreach ($json['data'] as $item) {
+    $items = array_merge($json['data'], $siteupdates);
+    usort($items, fn($le, $ri) => $ri['ctime-s'] - $le['ctime-s']);
+    echo '<TABLE><tHEAD><TR><TH SCOPE=col><code>Href</code><TH SCOPE=col><code>published</code><TH SCOPE' .
+            '=col><code>by</code><TH SCOPE=col><code>type</code><TH SCOPE=col><code>Change</code><tBODY>';
+    foreach ($items as $item) {
         echo "\n<TR>";
+        $notes = 'No Notes';
         $name = htmlspecialchars12($item['name']);
         $timeAt = $item['ctime-s'] ? mktimeTag($item['ctime-s']) : 'Unknown';
         if (array_key_exists('charurl', $item)) {
@@ -53,16 +79,17 @@ if ($json) {
             echo "<td><a href=/gallery/comics/_{$item['titleurl']}>$name</a>";
             $type = 'Comic';
         } elseif (array_key_exists('bodyHTML', $item)) {
-            echo "<td><DIV>{$item['bodyHTML']}</DIV>";
-            $type = $item['name'];
+            echo "<td>" . ($type = 'Site Update');
         } else echo "<td>" . ($type = 'Error');
-
         $author = match ($item['by']) {
             "antboiy" => '<a referrerpolicy=no-referrer Href=https://www.reddit.com/u/antboiy>u/antboiy</a>',
             "dnscond" => '<a referrerpolicy=no-referrer Href=https://github.com/DNSCond/>DNSCond</a>',
             default => 'ANTRequest',
         };
-        echo "<tD>$timeAt<TD>$author<Td>$type";
+        echo "<tD>$timeAt<TD>$author<Td><code>$type</code>";
+        if (array_key_exists('bodyHTML', $item)) {
+            echo "<td><DIV>{$item['bodyHTML']}</DIV>";
+        } else echo "<TD>$notes";
     }
     echo "\n</table>";
 }

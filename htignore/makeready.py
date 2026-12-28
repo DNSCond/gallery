@@ -46,7 +46,10 @@ def main(sent_to_server):
             url = 'http://localhost/gallery/dev-only/parseSimpleChangelogTextFormat.php'
             with open(pathlib.Path(i) / 'changelog.txt', 'rt', encoding='utf8') as file:
                 changelog = (requests.post(url, file.read()).json())
-                changelog_entries.append(changelog)
+                changelog_entries.append(dict(
+                    charurl=pathlib.Path(i),
+                    name=main_json['name'],
+                    changelog=changelog))
         else:
             changelog = None
         for path in pathlib.Path(i).iterdir():
@@ -270,7 +273,7 @@ def sitemap(chardata, toondata, _unidata, changelog_entries):
             # human_name = unidata.get(human_name, {'humanName': 'Unknown Universe'})['humanName']
             data.append({
                 'name': cdat['main.json']['name'],
-                'ctime-s': int(dtime), 'charurl': f'{unin}/{cuid}',
+                'charurl': f'{unin}/{cuid}', 'ctime-s': int(dtime),
                 'lastmod-s': ltime, 'by': cdat['main.json'].get('by'),
             })
             # HumanName
@@ -291,14 +294,16 @@ def sitemap(chardata, toondata, _unidata, changelog_entries):
             })
             # 'scope': toonid, 'scopeHN': human_name,
     for inner_changelog_entries in changelog_entries:
-        for changelog_entry in inner_changelog_entries:
+        for changelog_entry in inner_changelog_entries['changelog']:
+            charurl = f'{inner_changelog_entries['charurl'].parent.name}/{inner_changelog_entries['charurl'].name}'
             data.append({
-            'name': 'Character Update',
-            'ctime-s': changelog_entry['datetime'],
-            'by': changelog_entry['user'],
-            'bodyHTML': changelog_entry['body'],
-        })
-    data.sort(key=lambda item: -item['ctime-s'])
+                'charurl': charurl,
+                'name': inner_changelog_entries['name'],
+                'ctime-s': changelog_entry['datetime'],
+                'by': changelog_entry['user'],
+                'bodyHTML': changelog_entry['body'],
+            })
+    # data.sort(key=lambda item: -item['ctime-s'])
     gentime = int(datetime.now(timezone.utc).timestamp())
     with open('../imgdata/.sitemap.json', 'wt', encoding='utf8') as file:
         file.write(json.dumps(dict(data=data, gentime=gentime)))

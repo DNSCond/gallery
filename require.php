@@ -21,7 +21,10 @@ function parseSimpleChangelogTextFormat(string $string): array
 {
     $result = array();
     $item = null;
-    $lines = explode("\n", normalize_newlines($string));
+    $string = normalize_newlines($string);
+    if (str_ends_with($string, "\n"))
+        $string = substr($string, 0, -1);
+    $lines = explode("\n", $string);
     foreach ($lines as $line) {
         if (preg_match('/^--- *(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})Z ([a-z0-9A-Z\\-_]+)/',
             $line, $matches)) {

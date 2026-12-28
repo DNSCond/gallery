@@ -162,10 +162,7 @@ create_head3($title = "{$datachar['name']}$aiMode (ANT's Character Gallery)", [
                         $alt, $classArray, $aiAlways ? null : 'webp');
                 if ($img) return "<div class=store-div>$img<div class=altText>$alt</div>$pngButton</div>";
                 return '';
-            }
-
-
-            ?></div>
+            } ?></div>
     </div>
     <div><?= $characterInfo ? "<DIV class=divs>\n$characterInfo\n\x20\x20\x20\x20</DIV>" : '';
         if (is_array($chardata['changelog'])) {
@@ -177,8 +174,8 @@ create_head3($title = "{$datachar['name']}$aiMode (ANT's Character Gallery)", [
                 $dt = gmdate('Y-m-d\\TH:i:s', $time);
                 $htmlTime = gmdate('Y-M-d H:i', $time);
                 $author = match ($changeLogEntry['user']) {
-                    "antboiy" => '<a referrerpolicy=no-referrer Href=https://www.reddit.com/u/antboiy>u/antboiy</a>',
-                    "dnscond" => '<a referrerpolicy=no-referrer Href=https://github.com/DNSCond/>DNSCond</a>',
+                    "antboiy" => '<a referrerpolicy=no-referrer href=https://www.reddit.com/u/antboiy>u/antboiy</a>',
+                    "dnscond" => '<a referrerpolicy=no-referrer href=https://github.com/DNSCond/>DNSCond</a>',
                     default => 'ANTRequest',
                 };
                 echo "<TR><Td><Time DateTime={$dt}Z>$htmlTime\x20UTC</TiME><TD>$author<tD>" .
