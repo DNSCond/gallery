@@ -230,25 +230,29 @@ def main(sent_to_server):
     sitemapped = sitemap(local, comic['database'], unidata, changelog_entries)
     step0 = [(key, val) for key, val in local['main'].items()]
     step0.sort(key=lambda dat: dat[1]["main.json"]['creationDate'])
+    del local['main']
 
     def get_sort_key(item):
         u_id = str(item[1]["main.json"].get('UniverseId', ''))
         is_favicond = 0 if u_id == 'Favicond-Main' else 1
         return is_favicond, unidata.get(u_id, dict()).get('humanName', u_id)
 
+    final = dict()
     # Sort the items according to UniverseId custom hierarchy
     sorted_items = sorted(step0, key=get_sort_key)
     # Reconstruct local['main'] back into its original dict structure { char_id: char_data }
-    local['main'] = {char_id: char_data for char_id, char_data in sorted_items}
-    for dictee in  local.values():
+    final['main'] = {char_id: char_data for char_id, char_data in sorted_items}
+    for k, v in local.items():
+        final[k] = v
+    for dictee in local.values():
         for char in dictee.values():
             del char['main.json']['creationDate']
     with open(f'../{folder}/.assets.json', 'wt', encoding='utf8') as file:
         file.write(json.dumps(dict(
-            chardata=local, unidata=unidata, rev_map=reverse_map,
+            chardata=final, unidata=unidata, rev_map=reverse_map,
         ), sort_keys=False))  # , indent=2
     misc = makeready2()
-    r_turn = errors or misc['errored'] or mkstory(local, reverse_map, unidata)
+    r_turn = errors or misc['errored'] or mkstory(final, reverse_map, unidata)
     return r_turn or comic['errored'] or sitemapped
 
 
