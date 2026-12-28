@@ -13,7 +13,10 @@ if (images / (path := input('charactername:'))).exists():
 
 (images / path / 'gallery/ai').mkdir(parents=True, exist_ok=True)
 with open(images / path / 'main.json', 'wt', encoding='utf8') as file:
-    file.write(json.dumps(dict(name='/*Unknown-Name*/', UniverseId='Favicond-Unknown'), indent=2))
+    file.write(json.dumps(dict(
+        name='/*Unknown-Name*/',
+        UniverseId='Favicond-Unknown',
+        creationDate='1970-01-01T00:00:00Z'), indent=2))
 with (open(imagep / 'main' / 'placeholder.kra', 'rb') as src,
       open(images / path / 'main.kra', 'wb') as out):
     out.write(src.read())
