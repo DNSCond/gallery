@@ -1,4 +1,4 @@
-<?php // new
+<?php require_once "{$_SERVER['DOCUMENT_ROOT']}/require/SimpleChangelogTextFormat.php";
 
 function fetchThingOrNull(array $current, array $properties): mixed
 {
